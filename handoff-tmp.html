@@ -1,7 +1,0 @@
-<!doctype html><meta charset="utf-8"><title>handoff</title>
-<script>
-fetch('review-tmp.jpg').then(r=>r.arrayBuffer()).then(buf=>{
-  if (window.opener) window.opener.postMessage({kind:'dualcam-review', buf}, 'https://appstoreconnect.apple.com', [buf]);
-  document.body.textContent='sent';
-});
-</script>
