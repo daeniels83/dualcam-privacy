@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>DualCam</title>
+<style>
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #0e0c0b; color: #f6f0e6; font-family: -apple-system, system-ui, sans-serif; text-align: center; }
+  main { padding: 32px; max-width: 360px; }
+  .mark { font-family: ui-serif, Georgia, serif; font-size: 40px; color: #dcc08a; }
+  .mark i { font-style: italic; }
+  .shades { display: flex; gap: 14px; justify-content: center; margin: 28px 0; }
+  .shades span { width: 52px; height: 52px; border-radius: 50%; border: 1px solid #dcc08a; }
+  h1 { font-family: ui-serif, Georgia, serif; font-weight: 400; font-size: 26px; margin: 0 0 12px; }
+  p { color: #c8beb0; line-height: 1.5; margin: 0 0 28px; }
+  a { display: block; padding: 15px; border-radius: 999px; text-decoration: none; font-weight: 500; margin-bottom: 12px; border: 1px solid #dcc08a; color: #dcc08a; }
+  a.gold { background: linear-gradient(135deg, #f2deb0, #dcc08a, #a8854f, #dcc08a); color: #0e0c0b; border: 0; }
+</style>
+</head>
+<body>
+<main>
+  <div class="mark">Dual<i>Cam</i></div>
+  <div class="shades" id="shades"></div>
+  <h1 id="title"></h1>
+  <p id="text"></p>
+  <a class="gold" id="open"></a>
+  <a id="store" href="https://apps.apple.com/app/id6759149897"></a>
+</main>
+<script>
+  const texts = {
+    en: ["You got a look", "Open it in DualCam and see it on your own face. If you don’t have the app yet, get it first, then come back to this page.", "Open in DualCam", "Get DualCam"],
+    hu: ["Sminket kaptál", "Nyisd meg a DualCamben, és nézd meg a saját arcodon. Ha még nincs meg az app, előbb töltsd le, aztán gyere vissza erre az oldalra.", "Megnyitás a DualCamben", "DualCam letöltése"],
+    de: ["Du hast einen Look bekommen", "Öffne ihn in DualCam und sieh ihn an deinem Gesicht. Hast du die App noch nicht, lade sie zuerst und komm dann hierher zurück.", "In DualCam öffnen", "DualCam laden"],
+    fr: ["Tu as reçu un look", "Ouvre-le dans DualCam et vois-le sur ton visage. Si tu n’as pas encore l’app, télécharge-la puis reviens sur cette page.", "Ouvrir dans DualCam", "Télécharger DualCam"],
+    es: ["Has recibido un look", "Ábrelo en DualCam y míralo en tu cara. Si aún no tienes la app, descárgala y vuelve a esta página.", "Abrir en DualCam", "Descargar DualCam"],
+    it: ["Hai ricevuto un look", "Aprilo in DualCam e guardalo sul tuo viso. Se non hai ancora l’app, scaricala e poi torna su questa pagina.", "Apri in DualCam", "Scarica DualCam"],
+    pt: ["Você recebeu um look", "Abra no DualCam e veja no seu rosto. Se ainda não tem o app, baixe primeiro e depois volte a esta página.", "Abrir no DualCam", "Baixar o DualCam"],
+    pl: ["Masz nowy makijaż", "Otwórz go w DualCam i zobacz na swojej twarzy. Jeśli nie masz jeszcze aplikacji, najpierw ją pobierz, a potem wróć na tę stronę.", "Otwórz w DualCam", "Pobierz DualCam"]
+  };
+  const lang = (navigator.languages || [navigator.language]).map(l => l.slice(0, 2)).find(l => texts[l]) || "en";
+  document.documentElement.lang = lang;
+  ["title", "text", "open", "store"].forEach((id, i) => { document.getElementById(id).textContent = texts[lang][i]; });
+
+  // The look is after the "#": it stays in the browser and is never sent to a server.
+  const data = new URLSearchParams(location.hash.slice(1));
+  const code = data.get("c") || "", name = data.get("n") || "";
+  const open = document.getElementById("open");
+  if (/^[A-Za-z0-9_-]{10,60}$/.test(code)) {
+    open.href = "dualcam://look?c=" + code + "&n=" + encodeURIComponent(name.slice(0, 24));
+    try {
+      const bytes = [...atob(code.replace(/-/g, "+").replace(/_/g, "/"))].map(c => c.charCodeAt(0));
+      for (const at of [11, 14]) {
+        const dot = document.createElement("span");
+        dot.style.background = `rgb(${bytes[at]}, ${bytes[at + 1]}, ${bytes[at + 2]})`;
+        document.getElementById("shades").append(dot);
+      }
+    } catch { /* no shades to show */ }
+  } else {
+    open.remove();
+  }
+</script>
+</body>
+</html>
